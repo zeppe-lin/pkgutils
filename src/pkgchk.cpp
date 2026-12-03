@@ -31,10 +31,10 @@
 #include <libpkgaudit/probe.h>
 
 #include "pkgutils-config.h"
+#include "version.h"
 
 // Forward declarations
 void print_help();
-void print_version();
 
 /////////////////////////////////////////////////////////////////////
 /// --- Helpers ---                                               ///
@@ -100,21 +100,6 @@ Mandatory arguments to long options are mandatory for short options too.
 }
 
 /*!
- * \brief Prints the version information for pkgchk utility to
- *        standard output.
- *
- * Retrieves the version string from the pkgutil library and displays
- * it to the user.
- */
-void
-print_version()
-{
-  pkgutil util("pkgchk");
-  std::cout << "pkgchk (" << PACKAGE_NAME << ") " << PACKAGE_VERSION << std::endl;
-  util.print_version();
-}
-
-/*!
  * \brief Main function for the pkgchk utility.
  * \param argc Argument count from command line.
  * \param argv Argument vector from command line.
@@ -153,7 +138,7 @@ main(int argc, char** argv)
       case 'a': o_audit = 1;      break;
       case 'r': o_root  = optarg; break;
       case 'v': o_verbose++;      break;
-      case 'V': print_version();  return EXIT_SUCCESS;
+      case 'V': pkgutils::print_version("pkgchk"); return EXIT_SUCCESS;
       case 'h': print_help();     return EXIT_SUCCESS;
       default:
         std::cerr << "Invalid option." << std::endl;

@@ -10,6 +10,7 @@ project(
   ],
 )
 
+prefix = get_option('prefix')
 want_static = get_option('link_mode') == 'static'
 
 libpkgcore_dep = dependency(
@@ -26,7 +27,24 @@ libpkgaudit_dep = dependency(
   fallback: ['libpkgaudit', 'libpkgaudit_dep'],
 )
 
-subdir('internal')
+pkg_meta = {
+  'PACKAGE_NAME': meson.project_name(),
+  'PACKAGE_VERSION': meson.project_version(),
+  'PACKAGE_STRING': meson.project_name() + ' ' + meson.project_version(),
+  'PACKAGE_BUGREPORT': 'https://github.com/zeppe-lin/pkgutils/issues',
+  'PACKAGE_URL': 'https://github.com/zeppe-lin/pkgutils',
+  'LIBPKGCORE_VERSION': libpkgcore_dep.version(),
+  'LIBPKGAUDIT_VERSION': libpkgaudit_dep.version(),
+}
+
+install_paths = {
+  'PREFIX': prefix,
+  'SYSCONFDIR': get_option('sysconfdir'),
+  'SHAREDSTATEDIR': get_option('sharedstatedir'),
+  'BINDIR': prefix / get_option('bindir'),
+  'SBINDIR': prefix / get_option('sbindir'),
+}
+
 subdir('src')
 subdir('man')
 subdir('completion')

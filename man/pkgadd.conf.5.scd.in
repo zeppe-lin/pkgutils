@@ -1,4 +1,4 @@
-PKGADD.CONF(5)
+PKGADD.CONF(5) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -6,7 +6,7 @@ pkgadd.conf - configuration file for pkgadd
 
 # SYNOPSIS
 
-*/etc/pkgadd.conf*
+*@SYSCONFDIR@/pkgadd.conf*
 
 # DESCRIPTION
 
@@ -58,10 +58,10 @@ Use *rejmerge*(8) to inspect or merge them.
 
 # FILES
 
-_/etc/pkgadd.conf_
+_@SYSCONFDIR@/pkgadd.conf_
 	Configuration file.
 
-_/var/lib/pkg/rejected/_
+_@SHAREDSTATEDIR@/pkg/rejected/_
 	Directory for rejected files.
 
 # NOTES
@@ -96,5 +96,10 @@ UPGRADE   ^etc/X11/XF86Config$  NO
 *regex*(3),
 *packages*(7),
 *packaging*(7)
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 ; vim: ft=scdoc cc=72 tw=70

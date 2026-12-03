@@ -1,3 +1,21 @@
+conf = configuration_data()
+
+foreach k, v: pkg_meta + install_paths
+  conf.set_quoted(k, v)
+endforeach
+
+configure_file(
+  output: 'pkgutils-config.h',
+  configuration: conf,
+)
+
+internal_inc = include_directories('.')
+
+# Signal policy belongs to the mutating command frontends, not
+# libpkgcore and not the read-only pkginfo/pkgchk consumers.
+mutation_frontend_sources = ['deferred_signals.cpp']
+
+common_sources = ['version.cpp']
 common_deps = [libpkgcore_dep, libpkgaudit_dep]
 common_incs = [internal_inc]
 common_link_args = []
@@ -14,15 +32,30 @@ exe_kwargs = {
   'install': true,
 }
 
-# Signal policy belongs to the mutating command frontends, not
-# libpkgcore and not the read-only pkginfo/pkgchk consumers.
-mutation_frontend_sources = ['deferred_signals.cpp']
+executable(
+  'pkgadd',
+  ['pkgadd.cpp'] + common_sources + mutation_frontend_sources,
+  kwargs: exe_kwargs,
+  install_dir: install_paths['SBINDIR'],
+)
 
-executable('pkgadd', ['pkgadd.cpp'] + mutation_frontend_sources,
-  kwargs: exe_kwargs, install_dir: get_option('sbindir'))
+executable(
+  'pkgrm',
+  ['pkgrm.cpp'] + common_sources + mutation_frontend_sources,
+  kwargs: exe_kwargs,
+  install_dir: install_paths['SBINDIR'],
+)
 
-executable('pkgrm', ['pkgrm.cpp'] + mutation_frontend_sources,
-  kwargs: exe_kwargs, install_dir: get_option('sbindir'))
+executable(
+  'pkgchk',
+  ['pkgchk.cpp'] + common_sources,
+  kwargs: exe_kwargs,
+  install_dir: install_paths['BINDIR'],
+)
 
-executable('pkgchk',  'pkgchk.cpp',  kwargs: exe_kwargs, install_dir: get_option('bindir'))
-executable('pkginfo', 'pkginfo.cpp', kwargs: exe_kwargs, install_dir: get_option('bindir'))
+executable(
+  'pkginfo',
+  ['pkginfo.cpp'] + common_sources,
+  kwargs: exe_kwargs,
+  install_dir: install_paths['BINDIR'],
+)

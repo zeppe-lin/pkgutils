@@ -18,12 +18,12 @@
 
 #include "deferred_signals.h"
 #include "pkgutils-config.h"
+#include "version.h"
 
 using namespace std;
 
 // Forward declarations
 void print_help();
-void print_version();
 
 /*!
  * \brief Prints the help message for pkgrm utility.
@@ -44,20 +44,6 @@ Mandatory arguments to long options are mandatory for short options too.
   -V, --version        Print version and exit
   -h, --help           Print this help and exit
 )";
-}
-
-/*!
- * \brief Prints the version information for pkgrm utility.
- *
- * Retrieves the version string from the pkgutil library and displays
- * it to the user via standard output.
- */
-void
-print_version()
-{
-  pkgutil util("pkgrm");
-  cout << "pkgrm (" << PACKAGE_NAME << ") " << PACKAGE_VERSION << endl;
-  util.print_version();
 }
 
 /*!
@@ -93,7 +79,7 @@ main(int argc, char** argv)
     {
       case 'r': o_root = optarg;  break;
       case 'v': o_verbose++;      break;
-      case 'V': print_version();  return EXIT_SUCCESS;
+      case 'V': pkgutils::print_version("pkgrm"); return EXIT_SUCCESS;
       case 'h': print_help();     return EXIT_SUCCESS;
       default:
         cerr << "Invalid option." << endl;

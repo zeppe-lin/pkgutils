@@ -26,6 +26,7 @@
 
 #include "deferred_signals.h"
 #include "pkgutils-config.h"
+#include "version.h"
 
 using namespace std;
 
@@ -37,7 +38,7 @@ using namespace std;
  * \def PKGADD_CONF
  * \brief Default location for pkgadd configuration file.
  */
-const string PKGADD_CONF = "/etc/pkgadd.conf";
+const string PKGADD_CONF = SYSCONFDIR"/pkgadd.conf";
 
 /*!
  * \def PKGADD_CONF_MAXLINE
@@ -130,11 +131,6 @@ set<string> apply_install_rules(const string& name,
  * \brief Prints the help message for pkgadd utility.
  */
 void print_help();
-
-/*!
- * \brief Prints the version information for pkgadd utility.
- */
-void print_version();
 
 
 //////////////////////////////////////////////////////////////////////
@@ -449,21 +445,6 @@ Mandatory arguments to long options are mandatory for short options too.
 }
 
 /*!
- * \brief Prints the version information for pkgadd utility to
- *        standard output.
- *
- * Retrieves the version string from the pkgutil library and displays
- * it to the user.
- */
-void
-print_version()
-{
-  pkgutil util("pkgadd");
-  cout << "pkgadd (" << PACKAGE_NAME << ") " << PACKAGE_VERSION << endl;
-  util.print_version();
-}
-
-/*!
  * \brief Main function for the pkgadd utility.
  * \param argc Argument count from command line.
  * \param argv Argument vector from command line.
@@ -504,7 +485,7 @@ main(int argc, char** argv)
       case 'r': o_root    = optarg; break;
       case 'u': o_upgrade = 1;      break;
       case 'v': o_verbose++;        break;
-      case 'V': print_version();    return EXIT_SUCCESS;
+      case 'V': pkgutils::print_version("pkgadd"); return EXIT_SUCCESS;
       case 'h': print_help();       return EXIT_SUCCESS;
       default:
         cerr << "Invalid option." << endl;

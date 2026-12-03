@@ -24,12 +24,12 @@
 #include <libpkgcore/libpkgcore.h>
 
 #include "pkgutils-config.h"
+#include "version.h"
 
 using namespace std;
 
 // Forward declarations
 void print_help();
-void print_version();
 
 /*!
  * \brief Prints the help message for pkginfo utility.
@@ -57,20 +57,6 @@ Mandatory arguments to long options are mandatory for short options too.
   -V, --version             Print version and exit
   -h, --help                Print this help and exit
 )";
-}
-
-/*!
- * \brief Prints the version information for pkginfo utility.
- *
- * Retrieves the version string from the pkgutil library and displays
- * it to the user via standard output.
- */
-void
-print_version()
-{
-  pkgutil util("pkginfo");
-  cout << "pkginfo (" << PACKAGE_NAME << ") " << PACKAGE_VERSION << endl;
-  util.print_version();
 }
 
 /*!
@@ -129,7 +115,7 @@ main(int argc, char** argv)
         o_root = optarg;
         break;
       case 'V':
-        print_version();
+        pkgutils::print_version("pkginfo");
         return EXIT_SUCCESS;
       case 'h':
         print_help();

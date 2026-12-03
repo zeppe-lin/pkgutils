@@ -1,4 +1,4 @@
-PACKAGES(7)
+PACKAGES(7) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -17,7 +17,8 @@ It specifies how to build the software reproducibly with *pkgmk*(8).
 Building a package source produces a *package archive*: a compressed
 tar file of pre-built files, with no embedded metadata.
 Installing an package archive copies its files into the filesystem and
-records them in the package database at _/var/lib/pkg/db_.
+records them in the package database at
+_@SHAREDSTATEDIR@/pkg/db_.
 
 ; XXX
 ; Package sources are often organised into collections; see
@@ -83,8 +84,8 @@ The compression mode is controlled by configuration variables in
 
 # PACKAGE DATABASE
 
-The package database at _/var/lib/pkg/db_ is a plain-text manifest of
-installed packages and their contents.
+The package database at _@SHAREDSTATEDIR@/pkg/db_ is a plain-text
+manifest of installed packages and their contents.
 Each package record has the form:
 
 ```
@@ -116,7 +117,7 @@ track, remove, or inspect installed software.
 
 # FILES
 
-_/var/lib/pkg/db_
+_@SHAREDSTATEDIR@/pkg/db_
 	Package database.
 
 # NOTES
@@ -164,5 +165,10 @@ attributes.
 *rejmerge.conf*(5)
 
 *pkgman*(1)
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 ; vim: ft=scdoc cc=72 tw=70

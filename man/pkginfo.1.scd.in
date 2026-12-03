@@ -1,4 +1,4 @@
-PKGINFO(1)
+PKGINFO(1) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -53,7 +53,7 @@ The options *-f*, *-l*, *-o*, and *-i* are mutually exclusive.
 
 # FILES
 
-_/var/lib/pkg/db_
+_@SHAREDSTATEDIR@/pkg/db_
 	Package database.
 
 # EXIT STATUS
@@ -91,6 +91,11 @@ pkginfo -o '^/usr/bin/foo$'
 *pkgrm*(8),
 *pkgmk*(8),
 *packages*(7)
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 # NOTES
 

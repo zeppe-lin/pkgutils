@@ -1,4 +1,4 @@
-PKGADD(8)
+PKGADD(8) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -19,7 +19,7 @@ The options are as follows:
 *-c* _config-file_, *--config*=_config-file_
 	Use an alternate configuration file.
 
-	Default: _/etc/pkgadd.conf_.
+	Default: _@SYSCONFDIR@/pkgadd.conf_.
 
 *-r* _root-dir_, *--root*=_root-dir_
 	Use an alternate root directory.
@@ -53,13 +53,13 @@ _package-archive_
 
 # FILES
 
-_/etc/pkgadd.conf_
+_@SYSCONFDIR@/pkgadd.conf_
 	Configuration file.
 
-_/var/lib/pkg/db_
+_@SHAREDSTATEDIR@/pkg/db_
 	Package database.
 
-_/var/lib/pkg/rejected/_
+_@SHAREDSTATEDIR@/pkg/rejected/_
 	Directory for rejected files.
 
 # SIGNALS
@@ -131,6 +131,11 @@ pkgadd -r /mnt -c /mnt/etc/pkgadd.conf foo-1.0.pkg.tar.xz
 *rejmerge.conf*(5),
 *packages*(7),
 *packaging*(7)
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 # CAVEATS
 

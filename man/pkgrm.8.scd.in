@@ -1,4 +1,4 @@
-PKGRM(8)
+PKGRM(8) "@PACKAGE_STRING@"
 
 # NAME
 
@@ -34,7 +34,7 @@ The options are as follows:
 
 # FILES
 
-_/var/lib/pkg/db_
+_@SHAREDSTATEDIR@/pkg/db_
 	Package database.
 
 # SIGNALS
@@ -96,6 +96,11 @@ pkgrm -r /mnt foo
 *pkginfo*(1),
 *pkgmk*(8),
 *packages*(7)
+
+# REPORTING BUGS
+
+Report bugs to: @PACKAGE_BUGREPORT@++
+Project homepage: @PACKAGE_URL@
 
 # CAVEATS
 
