@@ -543,6 +543,9 @@ main(int argc, char** argv)
     set<string> non_install_files =
       apply_install_rules(package.first, package.second, config_rules);
 
+    if (package.second.files.empty())
+      throw runtime_error("installation policy excludes every package entry");
+
     set<string> conflicting_files =
       util.db_find_conflicts(package.first, package.second);
 
@@ -572,10 +575,10 @@ main(int argc, char** argv)
      * requests until the current sequence reaches its existing
      * completion boundary.
      *
-     * This deliberately preserves the historical operation ordering.
-     * It is frontend interruption policy, not an atomic transaction;
-     * a future libpkgcore transaction API must replace this raw
-     * primitive sequence.
+     * Publish the new installed manifest only after extraction succeeds.
+     * Earlier filesystem changes are not rolled back on failure; the
+     * previous database remains authoritative as the last committed
+     * snapshot, not proof of the current filesystem state.
      */
     {
       pkgutils::deferred_signals signals(deferred_signal);
@@ -586,9 +589,6 @@ main(int argc, char** argv)
       if (o_upgrade)
         util.db_rm_pkg(package.first, keep_list);
 
-      util.db_add_pkg(package.first, package.second);
-      util.db_commit();
-
       if (o_verbose)
       {
         cout << (o_upgrade ? "upgrading " : "installing ")
@@ -597,6 +597,9 @@ main(int argc, char** argv)
 
       util.pkg_install(o_package, keep_list,
                        non_install_files, o_upgrade);
+
+      util.db_add_pkg(package.first, package.second);
+      util.db_commit();
     }
 
     /*
