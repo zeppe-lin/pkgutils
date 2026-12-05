@@ -37,6 +37,11 @@ The options are as follows:
 *-u*, *--upgrade*
 	Upgrade the installed package with the same name as in
 	_package-archive_.
+	An existing file protected by an UPGRADE rule but no longer claimed
+	by the installed manifest is moved into the rejected tree before
+	removal, unless another package still owns it. Existing rejected
+	objects are not overwritten by this move. A staging failure aborts
+	the upgrade; earlier moves are not rolled back.
 
 *-f*, *--force*
 	Force install; overwrite existing files.

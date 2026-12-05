@@ -193,7 +193,92 @@ def failed_commit(lab):
     lab.installed([])
 
 
-CASES = (lifecycle, failed_install, failed_upgrade, force_conflict, policy, failed_commit)
+def obsolete_protected(lab):
+    """Protection applies to the old manifest, including policy-excluded paths."""
+    lab.config.write_text('UPGRADE ^etc/.* NO\n')
+    v1 = lab.archive('app', '1', [('dir', 'etc/', ''),
+        ('file', 'etc/old', 'original'), ('file', 'etc/excluded', 'old excluded'),
+        ('file', 'etc/missing', 'missing'), ('link', 'etc/alias', '/some/target'),
+        ('file', 'etc/shared', 'shared'), ('file', 'etc/unprotected', 'delete')])
+    lab.run('pkgadd', v1)
+    lab.path('etc/old').write_text('local customization')
+    lab.path('etc/old').chmod(0o600)
+    old_inode = lab.path('etc/old').stat().st_ino
+    lab.path('etc/missing').unlink()
+    # Historical databases can contain shared file ownership. Seed that
+    # state directly; normal pkgadd rejects conflicting non-directory paths.
+    with lab.db.open('a') as db:
+        db.write('other\n1\netc/shared\n\n')
+    lab.config.write_text('UPGRADE ^etc/.* NO\nUPGRADE ^etc/unprotected$ YES\nINSTALL ^etc/excluded$ NO\n')
+    v2 = lab.archive('app', '2', [('dir', 'etc/', ''),
+        ('file', 'etc/new', 'replacement'), ('file', 'etc/excluded', 'new excluded')])
+    lab.run('pkgadd', '-u', v2)
+    rejected = lab.path('var/lib/pkg/rejected/etc')
+    require((rejected / 'old').read_text() == 'local customization', 'obsolete config lost')
+    require((rejected / 'old').stat().st_ino == old_inode and
+            (rejected / 'old').stat().st_mode & 0o777 == 0o600, 'staged inode or mode changed')
+    require((rejected / 'excluded').read_text() == 'old excluded', 'policy-excluded old file lost')
+    require((rejected / 'alias').is_symlink() and os.readlink(rejected / 'alias') == '/some/target',
+            'staged symlink changed')
+    require(not (rejected / 'missing').exists() and not (rejected / 'unprotected').exists(),
+            'missing or unprotected entry staged')
+    require(not lab.path('etc/old').exists() and not lab.path('etc/excluded').exists() and
+            not lab.path('etc/alias').is_symlink() and not lab.path('etc/unprotected').exists(),
+            'obsolete objects left at original locations')
+    require(lab.path('etc/shared').read_text() == 'shared' and not (rejected / 'shared').exists(),
+            'shared path moved away from remaining owner')
+    lab.manifest('app', ['etc/', 'etc/new'])
+    lab.manifest('other', ['etc/shared'])
+    lab.installed(['app 2', 'other 1'])
+    lab.run('pkgrm', 'app')
+    require((rejected / 'old').read_text() == 'local customization' and
+            lab.path('etc/shared').read_text() == 'shared', 'package removal lost independent state')
+
+
+def failed_staging(lab):
+    """Never overwrite an earlier rejection, or publish a failed upgrade."""
+    lab.config.write_text('UPGRADE ^etc/old$ NO\n')
+    v1 = lab.archive('app', '1', [('dir', 'etc/', ''), ('file', 'etc/old', 'local'),
+                                  ('file', 'etc/unprotected', 'old')])
+    lab.run('pkgadd', v1)
+    rejected = lab.path('var/lib/pkg/rejected/etc/old')
+    rejected.parent.mkdir(parents=True)
+    rejected.write_text('previous rejection')
+    before = lab.db.read_bytes()
+    v2 = lab.archive('app', '2', [('dir', 'etc/', ''), ('file', 'etc/new', 'new')])
+    lab.run('pkgadd', '-u', v2, success=False)
+    require(lab.db.read_bytes() == before and rejected.read_text() == 'previous rejection' and
+            lab.path('etc/old').read_text() == 'local', 'failed staging lost state')
+    require(lab.path('etc/unprotected').read_text() == 'old' and not lab.path('etc/new').exists(),
+            'removal/extraction started before staging completed')
+    lab.installed(['app 1'])
+    # Operator resolves the collision and retries.
+    rejected.rename(rejected.with_name('old.saved'))
+    lab.run('pkgadd', '-u', v2)
+    require(rejected.read_text() == 'local' and rejected.with_name('old.saved').read_text() == 'previous rejection',
+            'retry lost preserved data')
+    lab.installed(['app 2'])
+
+
+def retry_staged_upgrade(lab):
+    """After failed extraction, a retry must retain the already staged original."""
+    lab.config.write_text('UPGRADE ^etc/old$ NO\n')
+    v1 = lab.archive('app', '1', [('dir', 'etc/', ''), ('file', 'etc/old', 'local')])
+    lab.run('pkgadd', v1)
+    before = lab.db.read_bytes()
+    bad = lab.archive('app', '2', [('dir', 'etc/', ''), ('hardlink', 'etc/bad', 'etc/missing')])
+    lab.run('pkgadd', '-u', bad, success=False)
+    rejected = lab.path('var/lib/pkg/rejected/etc/old')
+    require(lab.db.read_bytes() == before and rejected.read_text() == 'local' and
+            not lab.path('etc/old').exists(), 'failed upgrade lost staged original or DB')
+    good = lab.archive('app', '2', [('dir', 'etc/', ''), ('file', 'etc/new', 'new')])
+    lab.run('pkgadd', '-u', good)
+    require(rejected.read_text() == 'local', 'retry discarded staged original')
+    lab.installed(['app 2'])
+
+
+CASES = (lifecycle, failed_install, failed_upgrade, force_conflict, policy, failed_commit,
+         obsolete_protected, failed_staging, retry_staged_upgrade)
 
 
 def main():

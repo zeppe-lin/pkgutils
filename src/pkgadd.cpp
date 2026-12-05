@@ -561,9 +561,31 @@ main(int argc, char** argv)
           make_keep_list(conflicting_files, config_rules);
     }
 
-    set<string> keep_list;
+    set<string> keep_list, stale_rejected;
     if (o_upgrade)
+    {
       keep_list = make_keep_list(package.second.files, config_rules);
+
+      // Protection applies to the old installed manifest too. A path
+      // omitted by the incoming archive or INSTALL rules must not be
+      // deleted merely because the new package no longer claims it.
+      const auto& packages = util.getPackages();
+      const auto& old_files = packages.at(package.first).files;
+      stale_rejected = make_keep_list(old_files, config_rules);
+      for (auto i = stale_rejected.begin(); i != stale_rejected.end();)
+      {
+        if (i->back() == '/' || package.second.files.count(*i))
+          i = stale_rejected.erase(i);
+        else
+          ++i;
+      }
+      // A different installed package still owns the object; removal
+      // of this package's ownership must not move it away from that owner.
+      for (const auto& other : packages)
+        if (other.first != package.first)
+          for (const auto& file : other.second.files)
+            stale_rejected.erase(file);
+    }
 
     /*
      * From this point onward pkgadd mutates package-owned filesystem
@@ -578,6 +600,10 @@ main(int argc, char** argv)
      */
     {
       pkgutils::deferred_signals signals(deferred_signal);
+
+      // Preserve obsolete protected files before any destructive removal.
+      if (!stale_rejected.empty())
+        util.stage_rejected_files(stale_rejected);
 
       if (!conflicting_files.empty())
         util.db_rm_files(conflicting_files, conflict_keep_list);
