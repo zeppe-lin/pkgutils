@@ -561,7 +561,7 @@ main(int argc, char** argv)
           make_keep_list(conflicting_files, config_rules);
     }
 
-    set<string> keep_list, stale_rejected;
+    set<string> keep_list, removal_keep_list, stale_rejected;
     if (o_upgrade)
     {
       keep_list = make_keep_list(package.second.files, config_rules);
@@ -571,6 +571,16 @@ main(int argc, char** argv)
       // deleted merely because the new package no longer claims it.
       const auto& packages = util.getPackages();
       const auto& old_files = packages.at(package.first).files;
+      // Retain directories claimed by both installed and incoming manifests.
+      // Removing them first is unnecessary and can fail at mountpoints or
+      // leave essential directories missing if extraction never starts.
+      // This is a removal-only decision: extraction must still apply the
+      // incoming directory metadata unless UPGRADE policy protects it.
+      removal_keep_list = keep_list;
+      for (const auto& file : package.second.files)
+        if (file.back() == '/' && old_files.count(file))
+          removal_keep_list.insert(file);
+
       stale_rejected = make_keep_list(old_files, config_rules);
       for (auto i = stale_rejected.begin(); i != stale_rejected.end();)
       {
@@ -609,7 +619,7 @@ main(int argc, char** argv)
         util.db_rm_files(conflicting_files, conflict_keep_list);
 
       if (o_upgrade)
-        util.db_rm_pkg(package.first, keep_list);
+        util.db_rm_pkg(package.first, removal_keep_list);
 
       if (o_verbose)
       {

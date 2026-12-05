@@ -277,18 +277,89 @@ def retry_staged_upgrade(lab):
     lab.installed(['app 2'])
 
 
+def retained_directories(lab, bind_mount=False):
+    """Keep retained directory objects, not their old metadata or stale children."""
+    dirs = ['usr/', 'usr/src/', 'var/', 'var/cache/', 'var/cache/pkgmk/',
+            'var/cache/pkgmk/work/', 'opt/', 'opt/obsolete/']
+    v1 = lab.archive('layout', '1', [('dir', d, '') for d in dirs] +
+                     [('file', 'opt/old', 'old')])
+    lab.run('pkgadd', v1)
+    work = lab.path('var/cache/pkgmk/work')
+    src = lab.path('usr/src')
+    work.chmod(0o700)
+    mounted = False
+    fds = []
+    try:
+        if bind_mount:
+            source = lab.base / 'bind-source'
+            source.mkdir()
+            (source / 'sentinel').write_text('not package-owned')
+            subprocess.run(['mount', '--bind', str(source), str(src)], check=True)
+            mounted = True
+        # Keep the old inodes alive so an allocator cannot recycle them and
+        # accidentally make a delete/recreate operation look like retention.
+        for path in (work, src):
+            fds.append(os.open(path, os.O_RDONLY | os.O_DIRECTORY))
+        def check_retained():
+            for path, fd in zip((work, src), fds):
+                require(path.is_dir(), f'retained directory disappeared: {path}')
+                a, b = path.stat(), os.fstat(fd)
+                require((a.st_dev, a.st_ino) == (b.st_dev, b.st_ino),
+                        f'retained directory was replaced: {path}')
+
+        remaining = [d for d in dirs if d != 'opt/obsolete/']
+        entries = [('dir', d, '') for d in remaining] + [
+            ('file', 'opt/new', 'new')]
+        before = lab.db.read_bytes()
+        # A failure before the first directory entry must not remove the
+        # directories on which subsequent build/recovery operations depend.
+        bad = lab.archive('layout', '2', [('hardlink', 'opt/bad', 'opt/missing')] + entries)
+        lab.run('pkgadd', '-u', bad, success=False)
+        require(lab.db.read_bytes() == before, 'failed upgrade committed DB')
+        require(not lab.path('opt/old').exists(), 'fixture did not reach removal')
+        check_retained()
+        require(work.stat().st_mode & 0o777 == 0o700, 'failed upgrade changed directory mode')
+        good = lab.archive('layout', '2', entries)
+        lab.run('pkgadd', '-u', good)
+        check_retained()
+        require(work.stat().st_mode & 0o777 == 0o755, 'incoming directory mode not applied')
+        require(not lab.path('opt/obsolete').exists(), 'obsolete directory not removed')
+        require(not lab.path('opt/old').exists(), 'obsolete file not removed')
+        lab.manifest('layout', remaining + ['opt/new'])
+        lab.installed(['layout 2'])
+        if mounted:
+            require((src / 'sentinel').read_text() == 'not package-owned', 'mount contents changed')
+            # Genuine uninstallation still fails when it reaches a mounted
+            # directory; do not turn EBUSY into silent success globally.
+            before = lab.db.read_bytes()
+            lab.run('pkgrm', 'layout', success=False)
+            require(lab.db.read_bytes() == before, 'failed removal committed DB')
+            require((src / 'sentinel').read_text() == 'not package-owned', 'mount contents changed')
+    finally:
+        for fd in fds:
+            os.close(fd)
+        if mounted:
+            subprocess.run(['umount', str(src)], check=True)
+
+
 CASES = (lifecycle, failed_install, failed_upgrade, force_conflict, policy, failed_commit,
-         obsolete_protected, failed_staging, retry_staged_upgrade)
+         obsolete_protected, failed_staging, retry_staged_upgrade, retained_directories)
 
 
 def main():
     if os.getuid() != 0:
         print('pkgadd/pkgrm require real UID 0; run this integration test as root')
         return 77
-    if len(sys.argv) != 5:
-        raise SystemExit('usage: package_lifecycle.py pkgadd pkgrm pkginfo pkgchk')
+    mounted = len(sys.argv) == 6 and sys.argv[5] == '--mounted-directories'
+    if len(sys.argv) != 5 and not mounted:
+        raise SystemExit('usage: package_lifecycle.py pkgadd pkgrm pkginfo pkgchk [--mounted-directories]')
     binaries = dict(zip(('pkgadd', 'pkgrm', 'pkginfo', 'pkgchk'),
-                        map(os.path.abspath, sys.argv[1:])))
+                        map(os.path.abspath, sys.argv[1:5])))
+    if mounted:
+        with tempfile.TemporaryDirectory(prefix='pkgutils-mount-') as temp:
+            retained_directories(Lab(temp, binaries), bind_mount=True)
+        print('PASS: mounted retained directories', flush=True)
+        return 0
     for case in CASES:
         with tempfile.TemporaryDirectory(prefix='pkgutils-lifecycle-') as temp:
             case(Lab(temp, binaries))

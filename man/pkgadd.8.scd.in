@@ -37,6 +37,9 @@ The options are as follows:
 *-u*, *--upgrade*
 	Upgrade the installed package with the same name as in
 	_package-archive_.
+	Directories owned by both the old and new installed manifests are
+	retained during removal; their metadata is updated during extraction
+	unless protected by UPGRADE policy.
 	An existing file protected by an UPGRADE rule but no longer claimed
 	by the installed manifest is moved into the rejected tree before
 	removal, unless another package still owns it. Existing rejected
