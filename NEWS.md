@@ -1,5 +1,13 @@
 # pkgutils
 
+## 7.0.2
+
+- Retain directories owned by both installed and incoming manifests
+  during upgrade removal, including mounted directories and empty
+  package build directories. Apply incoming metadata unless protected
+  by upgrade policy; continue to report genuine removal failures.
+- Test directory identity across successful and failed upgrades.
+
 ## 7.0.1
 
 ### Package operations
