@@ -115,7 +115,7 @@ main(int argc, char** argv)
 {
   // --- Option Parsing ---
   int o_links = 0, o_find = 0, o_audit = 0, o_verbose = 0;
-  std::string o_root;
+  std::string o_root = "/";
   std::vector<std::string> pkgnames;
 
   static struct option longopts[] = {
@@ -191,7 +191,7 @@ main(int argc, char** argv)
   }
 
   pkgaudit::options opts;
-  opts.root = o_root;
+  opts.root = o_root == "/" ? "" : o_root;
   opts.check_links = o_links || o_audit;
   opts.check_disappeared = o_find || o_audit;
   opts.verbosity = o_verbose;

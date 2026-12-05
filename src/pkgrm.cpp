@@ -60,7 +60,7 @@ int
 main(int argc, char** argv)
 {
   // --- Option Parsing ---
-  string o_root, o_package;
+  string o_root = "/", o_package;
   int deferred_signal = 0;
   int o_verbose = 0;
   int opt;

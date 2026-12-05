@@ -461,7 +461,7 @@ main(int argc, char** argv)
   // --- Option Parsing ---
   int o_upgrade = 0, o_force = 0, o_verbose = 0;
   int deferred_signal = 0;
-  string o_root, o_config = PKGADD_CONF;
+  string o_root = "/", o_config;
   string o_package;
   int opt;
 

@@ -79,7 +79,7 @@ main(int argc, char** argv)
   int o_installed_mode = 0;
   int o_list_mode     = 0;
   int o_owner_mode    = 0;
-  string o_root;
+  string o_root = "/";
   string o_arg;
   int opt;
   static struct option longopts[] = {
