@@ -31,13 +31,13 @@ REQUIREMENTS
 Build-time
 ----------
   * C++11 compiler (GCC 4.8.1+, Clang 3.3+)
-  * Meson
+  * Meson 1.2.0 or later
   * Ninja
   * `scdoc(1)` to generate manual pages
     (enabled by default via the `manpages` option)
   * `pkg-config(1)`
-  * [libpkgcore][1]
-  * [libpkgaudit][2]
+  * [libpkgcore][1] 8.x
+  * [libpkgaudit][2] 2.x (legacy branch)
 
 Also see [rejmerge][3], a utility for merging files rejected by
 `pkgadd(8)` during package upgrades.
@@ -106,6 +106,9 @@ LICENSE
 [GNU General Public License v2 or later][4].
 
 See `COPYING` for license terms and `COPYRIGHT` for notices.
+The executables combined with GPL-3.0-or-later libraries are distributed
+under GPLv3-compatible terms, as permitted by the source's or-later grant.
+Distributors must include the applicable library license notices.
 
 [1]: https://github.com/zeppe-lin/libpkgcore
 [2]: https://github.com/zeppe-lin/libpkgaudit

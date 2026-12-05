@@ -1,7 +1,7 @@
 project(
   'pkgutils',
   'cpp',
-  version: '7.0.0',
+  version: '7.0.1',
   meson_version: '>=1.2.0',
   default_options: [
     'cpp_std=c++11',
@@ -15,6 +15,7 @@ want_static = get_option('link_mode') == 'static'
 
 libpkgcore_dep = dependency(
   'libpkgcore',
+  version: ['>=8.0.0', '<9.0.0'],
   required: true,
   static: want_static,
   fallback: ['libpkgcore', 'libpkgcore_dep'],
@@ -22,6 +23,7 @@ libpkgcore_dep = dependency(
 
 libpkgaudit_dep = dependency(
   'libpkgaudit',
+  version: ['>=2.0.0', '<3.0.0'],
   required: true,
   static: want_static,
   fallback: ['libpkgaudit', 'libpkgaudit_dep'],
@@ -39,8 +41,8 @@ pkg_meta = {
 
 install_paths = {
   'PREFIX': prefix,
-  'SYSCONFDIR': get_option('sysconfdir'),
-  'SHAREDSTATEDIR': get_option('sharedstatedir'),
+  'SYSCONFDIR': prefix / get_option('sysconfdir'),
+  'SHAREDSTATEDIR': prefix / get_option('sharedstatedir'),
   'BINDIR': prefix / get_option('bindir'),
   'SBINDIR': prefix / get_option('sbindir'),
 }
