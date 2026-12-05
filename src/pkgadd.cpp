@@ -118,13 +118,11 @@ vector<rule_t> read_config(const string& root,
 
 /*!
  * \brief Applies install rules to filter files for installation.
- * \param name  Package name.
  * \param info  Package information structure containing file list.
  * \param rules Vector of configuration rules.
  * \return Set of files that were *not* installed (excluded by rules).
  */
-set<string> apply_install_rules(const string& name,
-                                pkgutil::pkginfo_t& info,
+set<string> apply_install_rules(pkgutil::pkginfo_t& info,
                                 const vector<rule_t>& rules);
 
 /*!
@@ -222,7 +220,6 @@ make_keep_list(const set<string>& files,
 
 /*!
  * \brief Applies install rules to filter files for installation.
- * \param name  Package name.
  * \param info  Package information structure containing file list.
  * \param rules Vector of configuration rules.
  * \return Set of files that were *not* installed (excluded by rules).
@@ -233,8 +230,7 @@ make_keep_list(const set<string>& files,
  * is included in the install set or excluded (non-install set).
  */
 set<string>
-apply_install_rules(const string& name,
-                    pkgutil::pkginfo_t& info,
+apply_install_rules(pkgutil::pkginfo_t& info,
                     const vector<rule_t>& rules)
 {
   set<string> install_set;
@@ -541,7 +537,7 @@ main(int argc, char** argv)
     }
 
     set<string> non_install_files =
-      apply_install_rules(package.first, package.second, config_rules);
+      apply_install_rules(package.second, config_rules);
 
     if (package.second.files.empty())
       throw runtime_error("installation policy excludes every package entry");
