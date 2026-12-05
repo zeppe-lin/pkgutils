@@ -32,28 +32,28 @@ exe_kwargs = {
   'install': true,
 }
 
-executable(
+pkgadd_exe = executable(
   'pkgadd',
   ['pkgadd.cpp'] + common_sources + mutation_frontend_sources,
   kwargs: exe_kwargs,
   install_dir: install_paths['SBINDIR'],
 )
 
-executable(
+pkgrm_exe = executable(
   'pkgrm',
   ['pkgrm.cpp'] + common_sources + mutation_frontend_sources,
   kwargs: exe_kwargs,
   install_dir: install_paths['SBINDIR'],
 )
 
-executable(
+pkgchk_exe = executable(
   'pkgchk',
   ['pkgchk.cpp'] + common_sources,
   kwargs: exe_kwargs,
   install_dir: install_paths['BINDIR'],
 )
 
-executable(
+pkginfo_exe = executable(
   'pkginfo',
   ['pkginfo.cpp'] + common_sources,
   kwargs: exe_kwargs,

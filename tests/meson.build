@@ -11,4 +11,13 @@ if get_option('tests').allowed()
   )
 
   test('deferred frontend signals', deferred_signals_test)
+
+  python = find_program('python3', required: get_option('tests'))
+  if python.found()
+    test('package lifecycle', python,
+      args: files('package_lifecycle.py') + [pkgadd_exe, pkgrm_exe,
+             pkginfo_exe, pkgchk_exe],
+      timeout: 120,
+    )
+  endif
 endif

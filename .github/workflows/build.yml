@@ -8,6 +8,7 @@ on:
       - "meson.options"
       - "meson_options.txt"
       - "src/**"
+      - "tests/**"
       - "man/**"
       - "completion/**"
       - "vim/**"
@@ -76,14 +77,25 @@ jobs:
             --wrap-mode=nodownload \
             --force-fallback-for=libpkgcore,libpkgaudit \
             --prefix=/usr \
+            --sysconfdir=/etc \
+            --sharedstatedir=/var/lib \
+            --sbindir=/usr/sbin \
             -D link_mode=${{ matrix.cfg.link_mode }} \
-            -D libpkgcore:link_mode=${{ matrix.cfg.link_mode }}
+            -D libpkgcore:default_library=${{ matrix.cfg.link_mode }} \
+            -D libpkgcore:link_mode=${{ matrix.cfg.link_mode }} \
+            -D libpkgaudit:default_library=${{ matrix.cfg.link_mode }} \
+            -D libpkgaudit:link_mode=${{ matrix.cfg.link_mode }}
 
       - name: Build pkgutils
         run: meson compile -C build -v
 
       - name: Run pkgutils tests
-        run: meson test -C build -v
+        run: |
+          if [ "$(id -u)" -eq 0 ]; then
+            meson test -C build --no-rebuild --print-errorlogs
+          else
+            sudo meson test -C build --no-rebuild --print-errorlogs
+          fi
 
       - name: Install pkgutils to staging
         run: |

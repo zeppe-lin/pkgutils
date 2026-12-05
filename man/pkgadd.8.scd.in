@@ -12,14 +12,18 @@ pkgadd - install or upgrade a software package
 
 The *pkgadd* utility installs or upgrades a software package.
 It reads a package archive and extracts its contents into the
-filesystem, updating the package database.
+filesystem, updating the package database only after successful
+extraction. The database records the manifest after installation
+policy has been applied. If policy excludes every entry, the
+operation fails before mutation.
 
 The options are as follows:
 
 *-c* _config-file_, *--config*=_config-file_
 	Use an alternate configuration file.
 
-	Default: _@SYSCONFDIR@/pkgadd.conf_.
+	Default: _@SYSCONFDIR@/pkgadd.conf_ beneath the selected root.
+	An explicit configuration path is used as supplied.
 
 *-r* _root-dir_, *--root*=_root-dir_
 	Use an alternate root directory.
@@ -91,6 +95,11 @@ This behavior narrows the interruption window but does not provide
 transactional rollback.
 A crash, *SIGKILL*, I/O failure, or power loss may still leave partial
 filesystem or database state.
+An extraction failure leaves the previous committed database
+unchanged, but earlier filesystem mutations are not undone.
+A database commit failure can leave extracted files without
+a corresponding committed record. Inspect and repair the root
+before retrying a failed operation.
 
 # EXIT STATUS
 
