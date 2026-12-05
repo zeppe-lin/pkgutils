@@ -115,8 +115,7 @@ main(int argc, char** argv)
   try
   {
     pkgutil util("pkgrm");
-    db_lock lock(o_root, true);
-    util.db_open(o_root);
+    util.db_open(o_root, true);
 
     if (!util.db_find_pkg(o_package))
       throw runtime_error("package " + o_package + " not installed");

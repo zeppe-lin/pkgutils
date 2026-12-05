@@ -173,8 +173,7 @@ main(int argc, char** argv)
 
   try
   {
-    db_lock lock(o_root, false);
-    util.db_open(o_root);
+    util.db_open(o_root, false);
   }
   catch (const std::runtime_error& e)
   {

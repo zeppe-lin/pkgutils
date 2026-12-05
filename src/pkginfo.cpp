@@ -165,8 +165,7 @@ main(int argc, char** argv)
     // --- Modes Requiring Database Access ---
     try
     {
-      db_lock lock(o_root, false);
-      util.db_open(o_root);
+      util.db_open(o_root, false);
     }
     catch (const runtime_error& error)
     {

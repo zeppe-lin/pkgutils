@@ -522,8 +522,7 @@ main(int argc, char** argv)
 
   try
   {
-    db_lock lock(o_root, true);
-    util.db_open(o_root);
+    util.db_open(o_root, true);
 
     pair<string, pkgutil::pkginfo_t> package = util.pkg_open(o_package);
 
